@@ -27,6 +27,7 @@ import {
   updateField,
 } from "./db";
 import { getSessionCookieOptions } from "./_core/cookies";
+import { diagnoseImage, diagnoseInput } from "./diagnose";
 import { invokeLLM } from "./_core/llm";
 import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
@@ -144,6 +145,12 @@ export const appRouter = router({
     suggested: protectedProcedure.query(({ ctx }) => listSuggestedFarmers(ctx.user.id)),
     follow: protectedProcedure.input(z.object({ userId: z.number().int().positive() })).mutation(({ ctx, input }) => toggleFollow(ctx.user.id, input.userId)),
   }),
+
+  diagnose: router({
+  scan: publicProcedure
+    .input(diagnoseInput)
+    .mutation(({ input }) => diagnoseImage(input)),
+}),
 
   messaging: router({
     conversations: protectedProcedure.query(({ ctx }) => listConversations(ctx.user.id)),
